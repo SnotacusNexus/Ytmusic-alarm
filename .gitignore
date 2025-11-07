@@ -1,0 +1,60 @@
+# YouTube Music Alarm System - Git Ignore Rules
+
+# Database files
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Log files
+*.log
+logs/
+
+# Cache directories
+.cache/
+*.cache
+
+# Downloaded music
+Music/ytmusic-alarms/*
+!Music/ytmusic-alarms/.gitkeep
+
+# Temporary files
+*.tmp
+*.temp
+*.pid
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build artifacts
+dist/
+build/
+
+# Test files
+test-results/
+coverage/
+
+# Documentation build
+docs/_build/
+
+# Personal configuration
+personal-config.sh
+.env
+
+# Hyprland backup files
+hyprland.conf.backup-*
+
+# Desktop entry backups
+*.desktop.backup
