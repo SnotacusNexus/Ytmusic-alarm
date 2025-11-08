@@ -1,6 +1,7 @@
 # 🎵 YouTube Music Alarm - User Guide
 
 ## 📖 Table of Contents
+
 - [Getting Started](#getting-started)
 - [Desktop Application](#desktop-application)
 - [Alarm Management](#alarm-management)
@@ -10,10 +11,27 @@
 
 ## 🚀 Getting Started
 
+### System Requirements
+
+- **Python 3.13.7 or newer** - Required for full Unicode emoji support in Tkinter GUI
+- **Linux desktop environment** - Optimized for Hyprland, works with others
+- **System fonts with Unicode support** - For proper emoji display
+- **Internet connection** - For YouTube Music streaming
+
+**Why Python 3.13.7+?** This version includes critical Unicode improvements in Tkinter that enable proper rendering of emojis and special characters used throughout the interface.
+
 ### Installation
+
+**1. Verify Python Version**
+```bash
+python3 --version
+```
+If not Python 3.13.7+, install it first (see [Python Installation Guide](../README.md#python-3137-installation)).
+
+**2. Install the Application**
 ```bash
 # Clone the repository
-git clone https://github.com/SnotacusNexus/Ytmusic-alarn.git
+git clone https://github.com/SnotacusNexus/Ytmusic-alarm.git
 cd ytmusic-alarm
 
 # Run the installation script
@@ -21,45 +39,65 @@ cd ytmusic-alarm
 ```
 
 ### First Run
-1. Launch the application: `./ytmusic-alarm.sh app`
+
+1. Launch the application: `./ytmusic-alarm.sh app` (recommended) or `./ytmusic-alarm.sh tk` (alternative)
 2. The main interface will open showing an empty alarm list
 3. Click "➕ Add Alarm" to create your first alarm
+
+**GUI Options:**
+
+- **Tkinter GUI** (`./ytmusic-alarm.sh app`): Modern desktop application with native widgets and dark mode support
+- **Alternative Command** (`./ytmusic-alarm.sh tk`): Same as above, alternative command
 
 ## 🖥️ Desktop Application
 
 ### Main Interface
 
-The main application window provides:
+#### Tkinter GUI (Recommended)
 
+The Tkinter desktop application provides:
+
+- **Native Desktop App**: Full desktop application experience
 - **Alarm List**: Shows all configured alarms with status indicators
 - **Selection**: Click any alarm to select it (highlighted)
 - **Action Buttons**: Appear when an alarm is selected
-- **Global Menu**: Access system-wide settings and tools
-- **Status Bar**: Real-time system status information
+- **Real-time Status**: Live system status updates
+- **Responsive Design**: Smooth, native desktop experience
+- **Dark Mode Support**: Modern dark theme for comfortable viewing
+- **Professional Interface**: Clean, modern desktop application
 
 ### Navigation
 
+#### Tkinter GUI
+
 - **Select Alarms**: Click any alarm in the list to select it
-- **Context Actions**: Right-click style actions available for selected alarms
-- **Global Settings**: Click the gear icon ⚙️ for system configuration
-- **Add Alarm**: Use the "➕ Add Alarm" button to create new alarms
+- **Action Buttons**: Edit, Delete, Toggle, Test buttons appear when alarm selected
+- **Real-time Updates**: Status automatically refreshes every 5 seconds
+- **Add Alarm**: Use the "➕ Add New Alarm" button to create new alarms
+- **Dark Mode**: Modern dark theme for comfortable viewing
+- **Professional Interface**: Clean, modern desktop application
+- **Unicode Support**: Full emoji and special character display (requires Python 3.13.7+)
 
 ## ⏰ Alarm Management
 
 ### Creating Alarms
 
-#### Using the GUI
-1. Click "➕ Add Alarm" button
-2. Fill in the alarm details:
-   - **Name**: Descriptive name for the alarm
+#### Using the Tkinter GUI
+
+1. Click "➕ Add New Alarm" button
+2. Fill in the alarm details in the dialog:
+   - **Alarm Name**: Descriptive name for the alarm
    - **Time**: 24-hour format (07:30, 13:45, etc.)
    - **Music Query**: YouTube Music search term
-   - **Mode**: Stream (0) or Download (1)
-   - **Days**: mon-fri, sat,sun, or specific combinations
-   - **Volume**: 0-100% volume level
-   - **Enabled**: Toggle alarm on/off
+   - **Mode**: Stream or Download
+   - **Days**: mon-fri, weekends, or comma-separated
+   - **Volume**: 1-100% volume level
+   - **Enabled**: Yes or No toggle
+3. Click "Test Query" to verify music search
+4. Click "OK" to save the alarm
 
 #### Using Command Line
+
 ```bash
 # Basic alarm
 ./ytmusic-alarm.sh add 07:30 "morning energy" 0 mon-fri 80
@@ -73,10 +111,12 @@ The main application window provides:
 
 ### Editing Alarms
 
+#### Tkinter GUI
+
 1. **Select the alarm** by clicking it in the list
-2. **Click "✏️ Edit"** button or use right-click menu
+2. **Click "✏️ Edit Selected"** button
 3. **Modify settings** in the edit dialog
-4. **Save changes** to update the alarm
+4. **Click "OK"** to save changes
 
 ### Deleting Alarms
 
@@ -94,22 +134,26 @@ The main application window provides:
 ## 🎵 Music Integration
 
 ### Stream Mode (Recommended)
+
 - **Pros**: Fast setup, no storage used, always current
 - **Cons**: Requires internet connection
 - **Best for**: Most users, reliable internet connections
 
 ### Download Mode
+
 - **Pros**: Works offline, consistent playback
 - **Cons**: Uses storage, requires initial download
 - **Best for**: Unreliable internet, specific song preferences
 
 ### Music Search Tips
+
 - **Be specific**: "wake up energetic music 2024"
 - **Use artists**: "Taylor Swift morning songs"
 - **Try genres**: "lo-fi study music"
 - **Test first**: Use the test feature before setting alarms
 
 ### Volume Control
+
 - **0-30%**: Very quiet, background music
 - **30-60%**: Normal listening volume
 - **60-80%**: Wake-up volume (recommended)
@@ -122,15 +166,18 @@ The main application window provides:
 Access via the gear icon ⚙️ in the main interface:
 
 #### Snooze Settings
+
 - **Snooze Duration**: 5, 10, 15, 30, or 60 minutes
 - **Snooze Resume Volume**: Volume level when snooze ends
 - **Max Snooze Count**: Limit consecutive snoozes
 
 #### Player Settings
+
 - **Default Player**: mpv (recommended), vlc, or mplayer
 - **Player Options**: Custom command-line arguments
 
 #### System Settings
+
 - **Alarm Popup**: Enable/disable popup notifications
 - **Logging**: Enable detailed system logging
 - **Auto-start**: Start daemon on system boot
@@ -138,6 +185,7 @@ Access via the gear icon ⚙️ in the main interface:
 ### Hyprland Integration
 
 #### Keybinds (Automatically Installed)
+
 ```ini
 # YouTube Music Alarm keybinds
 bind = , F12, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh app
@@ -146,7 +194,9 @@ bind = , F10, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh stop
 ```
 
 #### Custom Keybinds
+
 Add to your `~/.config/hypr/hyprland.conf`:
+
 ```ini
 # Custom alarm controls
 bind = SUPER, A, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh app
@@ -157,6 +207,7 @@ bind = SUPER, D, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh cancel-snooze
 ### Alarm Popup
 
 When an alarm triggers:
+
 - **Always-on-top window** appears
 - **Cannot be missed** - covers other windows
 - **Two buttons**: Snooze and Dismiss
@@ -174,31 +225,37 @@ When an alarm triggers:
 ### Common Issues
 
 #### Application Won't Start
+
 ```bash
 # Check dependencies
-command -v zenity && command -v sqlite3 && command -v yt-dlp && command -v mpv
+python3 -c "import tkinter" && command -v sqlite3 && command -v yt-dlp && command -v mpv
 
 # Test basic functionality
 ./ytmusic-alarm.sh test
 ```
 
 #### Music Not Playing
+
 - Check internet connection
 - Test YouTube Music access: `./ytmusic-alarm.sh search "test"`
 - Verify volume settings in alarm and system
 - Try different music query
 
 #### Alarms Not Triggering
+
 - Check daemon status: `./ytmusic-alarm.sh status`
 - Verify alarm times and days
 - Check system logs: `tail -f ~/.config/hypr/ytmusic_alarm.log`
 - Ensure alarm is enabled
 
 #### GUI Issues
+
 - Restart the application
-- Check zenity installation
+- Check Tkinter installation: `python3 -c "import tkinter"`
 - Verify display server is running
 - Try running from terminal for error messages
+- **Unicode display issues**: Ensure Python 3.13.7+ is installed for proper emoji rendering
+- **Broken characters**: Install Unicode fonts: `sudo apt install fonts-noto-color-emoji`
 
 ### Debug Mode
 
@@ -225,18 +282,21 @@ tail -f ~/.config/hypr/ytmusic_alarm.log
 ## 🎯 Best Practices
 
 ### Alarm Setup
+
 1. **Test first** - Always test alarms before relying on them
 2. **Use descriptive names** - Easier to manage multiple alarms
 3. **Set appropriate volume** - Balance wake-up effectiveness and comfort
 4. **Consider internet reliability** - Choose stream or download accordingly
 
 ### System Maintenance
+
 1. **Regular backups** - Export alarm database periodically
 2. **Clear cache** - Remove old downloaded files if needed
 3. **Update regularly** - Check for new versions and features
 4. **Monitor logs** - Check for any system issues
 
 ### Performance Tips
+
 1. **Use stream mode** for most alarms to save storage
 2. **Limit downloaded music** to essential favorites
 3. **Close application** when not managing alarms

@@ -1,12 +1,34 @@
 # 🚀 Advanced Features & Power User Guide
 
 ## 📋 Table of Contents
+- [System Requirements](#system-requirements)
 - [Custom Keybinds](#custom-keybinds)
 - [Script Integration](#script-integration)
 - [Database Management](#database-management)
 - [Custom Themes](#custom-themes)
 - [API Usage](#api-usage)
 - [System Integration](#system-integration)
+
+## 🐍 System Requirements
+
+### Python 3.13.7+ Required
+
+**For full Unicode emoji support in the Tkinter GUI, Python 3.13.7 or newer is required.**
+
+- **Why 3.13.7?** - Critical Unicode improvements in Tkinter for proper emoji rendering
+- **Older versions** may display squares or broken characters instead of emojis
+- **Check version**: `python3 --version`
+- **Installation**: See [Python 3.13.7 Installation](../README.md#python-3137-installation)
+
+### Unicode Font Support
+
+```bash
+# Install Unicode fonts for proper emoji display
+sudo apt install fonts-noto-color-emoji
+
+# Verify Unicode support
+python3 -c "import tkinter; print('Tkinter Unicode support: ✓')"
+```
 
 ## ⌨️ Custom Keybinds
 
@@ -18,7 +40,7 @@ Add to `~/.config/hypr/hyprland.conf`:
 # YouTube Music Alarm - Advanced Keybinds
 
 # Quick alarm management
-bind = SUPER, A, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh app
+bind = SUPER, A, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh tk
 bind = SUPER, S, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh snooze 10
 bind = SUPER, D, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh cancel-snooze
 bind = SUPER, Q, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh stop
@@ -43,7 +65,7 @@ Add to `~/.config/i3/config`:
 
 ```ini
 # YouTube Music Alarm for i3wm
-bindsym $mod+a exec --no-startup-id ~/git/ytmusic-alarm/ytmusic-alarm.sh app
+bindsym $mod+a exec --no-startup-id ~/git/ytmusic-alarm/ytmusic-alarm.sh tk
 bindsym $mod+s exec --no-startup-id ~/git/ytmusic-alarm/ytmusic-alarm.sh snooze 10
 bindsym $mod+d exec --no-startup-id ~/git/ytmusic-alarm/ytmusic-alarm.sh cancel-snooze
 bindsym $mod+q exec --no-startup-id ~/git/ytmusic-alarm/ytmusic-alarm.sh stop
@@ -55,7 +77,7 @@ Add to `~/.config/sway/config`:
 
 ```ini
 # YouTube Music Alarm for Sway
-bindsym $mod+a exec ~/git/ytmusic-alarm/ytmusic-alarm.sh app
+bindsym $mod+a exec ~/git/ytmusic-alarm/ytmusic-alarm.sh tk
 bindsym $mod+s exec ~/git/ytmusic-alarm/ytmusic-alarm.sh snooze 10
 bindsym $mod+d exec ~/git/ytmusic-alarm/ytmusic-alarm.sh cancel-snooze
 bindsym $mod+q exec ~/git/ytmusic-alarm/ytmusic-alarm.sh stop
@@ -466,4 +488,4 @@ done
 ---
 
 **Need even more advanced features?** 
-Check the [GitHub repository](https://github.com/SnotacusNexus/Ytmusic-alarn) for the latest developments and contribute your own ideas!
+Check the [GitHub repository](https://github.com/SnotacusNexus/Ytmusic-alarm) for the latest developments and contribute your own ideas!

@@ -11,18 +11,22 @@
 
 **Solutions:**
 ```bash
+# Check Python version (must be 3.13.7+ for Unicode support)
+python3 --version
+echo "Required: Python 3.13.7+ for Unicode emoji support"
+
 # Check all dependencies
-command -v zenity && echo "✓ zenity installed" || echo "✗ zenity missing"
+python3 -c "import tkinter" && echo "✓ tkinter installed" || echo "✗ tkinter missing"
 command -v sqlite3 && echo "✓ sqlite3 installed" || echo "✗ sqlite3 missing"
 command -v yt-dlp && echo "✓ yt-dlp installed" || echo "✗ yt-dlp missing"
 command -v mpv && echo "✓ mpv installed" || echo "✗ mpv missing"
 
 # Install missing dependencies (Ubuntu/Debian)
 sudo apt update
-sudo apt install zenity sqlite3 yt-dlp mpv
+sudo apt install python3-tk sqlite3 yt-dlp mpv
 
 # Install missing dependencies (Arch Linux)
-sudo pacman -S zenity sqlite yt-dlp mpv
+sudo pacman -S tk sqlite yt-dlp mpv
 
 # Test basic functionality
 ./ytmusic-alarm.sh test
@@ -83,9 +87,10 @@ current_time=$(date +%H:%M)
 ### GUI Issues
 
 **Symptoms:**
-- Zenity dialogs don't appear
+- Tkinter window doesn't appear
 - Application freezes
 - Buttons don't respond
+- **Unicode display issues**: Squares or broken characters instead of emojis
 
 **Solutions:**
 ```bash
@@ -95,14 +100,21 @@ current_time=$(date +%H:%M)
 # Check display server
 echo $DISPLAY
 
-# Test zenity directly
-zenity --info --text="Test dialog"
+# Test Tkinter directly
+python3 -c "import tkinter; tkinter.Tk().mainloop()"
 
 # Restart display manager (if using X11)
 sudo systemctl restart display-manager
 
 # For Wayland/Hyprland, restart compositor
 hyprctl dispatch exit
+
+# Unicode display issues - check Python version
+python3 --version
+echo "Required: Python 3.13.7+ for Unicode emoji support"
+
+# Install Unicode fonts if needed
+sudo apt install fonts-noto-color-emoji
 ```
 
 ## 🔍 Detailed Diagnostics
@@ -116,13 +128,21 @@ echo "=== YouTube Music Alarm System Check ==="
 
 # Dependencies check
 echo "1. Checking dependencies..."
-for cmd in zenity sqlite3 yt-dlp mpv; do
+for cmd in sqlite3 yt-dlp mpv; do
     if command -v "$cmd" >/dev/null 2>&1; then
         echo "   ✓ $cmd: $(which $cmd)"
     else
         echo "   ✗ $cmd: MISSING"
     fi
 done
+
+# Tkinter check
+echo "2. Checking Tkinter..."
+if python3 -c "import tkinter" >/dev/null 2>&1; then
+    echo "   ✓ Tkinter: available"
+else
+    echo "   ✗ Tkinter: MISSING - install python3-tk"
+fi
 
 # File permissions check
 echo "2. Checking file permissions..."
@@ -201,11 +221,30 @@ cp "$HOME/.config/hypr/ytmusic_alarms.db.backup" "$HOME/.config/hypr/ytmusic_ala
 
 ## 🐛 Common Error Messages
 
-### "zenity: command not found"
-**Solution:** Install zenity package
+### "tkinter: No module named 'tkinter'"
+**Solution:** Install Tkinter package
 ```bash
-sudo apt install zenity  # Ubuntu/Debian
-sudo pacman -S zenity    # Arch Linux
+sudo apt install python3-tk  # Ubuntu/Debian
+sudo pacman -S tk            # Arch Linux
+```
+
+### Unicode Display Issues (Squares/Broken Characters)
+**Symptoms:** Emojis show as squares or broken characters instead of proper icons
+**Solution:** Upgrade to Python 3.13.7+ and install Unicode fonts
+```bash
+# Check current Python version
+python3 --version
+
+# Install Python 3.13.7 (Ubuntu/Debian)
+sudo add-apt-repository ppa:deadsnakes/ppa
+sudo apt update
+sudo apt install python3.13 python3.13-tk
+
+# Install Unicode fonts
+sudo apt install fonts-noto-color-emoji
+
+# Verify Unicode support
+python3.13 -c "import tkinter; print('Tkinter Unicode support: ✓')"
 ```
 
 ### "sqlite3: command not found"
@@ -242,6 +281,9 @@ ssh -X user@host
 
 # For Wayland, ensure proper environment
 env | grep WAYLAND
+
+# Test Tkinter display
+python3 -c "import tkinter; tkinter.Tk().mainloop()"
 ```
 
 ### "Database is locked"

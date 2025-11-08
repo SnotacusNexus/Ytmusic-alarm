@@ -2,20 +2,35 @@
 
 ## Quick Start Guide
 
-### 1. Installation
+### 1. System Requirements
+- **Python 3.13.7 or newer** - Required for full Unicode emoji support
+- **Linux desktop environment** - Optimized for Hyprland
+- **Internet connection** - For YouTube Music streaming
+
+### 2. Installation
 ```bash
 # Clone and install
-git clone https://github.com/SnotacusNexus/Ytmusic-alarn.git
+git clone https://github.com/SnotacusNexus/Ytmusic-alarm.git
 cd ytmusic-alarm
+
+# Verify Python version first
+python3 --version
+
+# Run installation (will check Python version)
 ./install-hyprland.sh
 ```
+
+**Important:** Python 3.13.7+ is required for proper emoji display in the Tkinter GUI. Older versions may show squares or broken characters.
 
 ### 2. First Alarm Setup
 
 #### Using the Desktop Application (Recommended)
 ```bash
+# Tkinter GUI (Recommended)
+./ytmusic-alarm.sh tk
+
+# Legacy Zenity GUI
 ./ytmusic-alarm.sh app
-```
 
 Then:
 1. Click **"➕ Add New Alarm"**
@@ -41,8 +56,8 @@ Then:
 ./ytmusic-alarm.sh play "test music" 0 50
 
 # Or test a specific alarm
-./ytmusic-alarm.sh app
-# Then select an alarm and click "🎵 Test Selected Alarm"
+./ytmusic-alarm.sh tk
+# Then select an alarm and click "🎵 Test Playback"
 ```
 
 ## Common Alarm Examples
@@ -163,7 +178,7 @@ Add to your `~/.config/hypr/hyprland.conf`:
 
 ```ini
 # YouTube Music Alarm System Keybinds
-bind = , F12, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh app
+bind = , F12, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh tk
 bind = , F11, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh snooze 10
 bind = , F10, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh stop
 bind = SUPER_SHIFT, A, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh status
@@ -188,6 +203,8 @@ bind = SUPER_CTRL, 2, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh toggle 2
 ### Application Won't Start
 - Verify dependencies: `./install-hyprland.sh`
 - Check file permissions: `chmod +x ytmusic-alarm.sh`
+- **Unicode display issues**: Ensure Python 3.13.7+ is installed for proper emoji rendering
+- **Broken characters**: Install Unicode fonts: `sudo apt install fonts-noto-color-emoji`
 
 ## Next Steps
 

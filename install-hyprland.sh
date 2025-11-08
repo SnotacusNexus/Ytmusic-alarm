@@ -1,6 +1,6 @@
 #!/bin/bash
 # YouTube Music Alarm System - Hyprland Installation Script
-# GitHub: https://github.com/SnotacusNexus/Ytmusic-alarn
+# GitHub: https://github.com/SnotacusNexus/Ytmusic-alarm
 
 set -e
 
@@ -38,6 +38,26 @@ if [[ $EUID -eq 0 ]]; then
     exit 1
 fi
 
+# Check Python version
+print_status "Checking Python version..."
+PYTHON_VERSION=$(python3 --version 2>&1 | cut -d' ' -f2)
+REQUIRED_VERSION="3.13.7"
+
+if printf '%s\n' "$REQUIRED_VERSION" "$PYTHON_VERSION" | sort -V | head -n1 | grep -q "$REQUIRED_VERSION"; then
+    print_success "Python version $PYTHON_VERSION meets requirement (3.13.7+)"
+else
+    print_warning "Python version $PYTHON_VERSION detected - requires 3.13.7+ for full Unicode support"
+    print_warning "Some emojis and special characters may not display correctly"
+    print_warning "Consider upgrading to Python 3.13.7+ for the best experience"
+    echo ""
+    read -p "Continue with current Python version? (y/N): " -n 1 -r
+    echo ""
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+        print_error "Installation cancelled. Please upgrade Python to 3.13.7+ first."
+        exit 1
+    fi
+fi
+
 # Detect package manager
 if command -v apt >/dev/null 2>&1; then
     PKG_MANAGER="apt"
@@ -63,29 +83,29 @@ print_status "Installing dependencies..."
 
 case $PKG_MANAGER in
     "apt")
-        $INSTALL_CMD zenity sqlite3 python3-pip
+        $INSTALL_CMD python3-tk sqlite3 python3-pip
         sudo pip3 install yt-dlp
-        $INSTALL_CMD mpv
+        $INSTALL_CMD mpv zenity
         ;;
     "pacman")
-        $INSTALL_CMD zenity sqlite yt-dlp mpv
+        $INSTALL_CMD tk sqlite yt-dlp mpv zenity
         ;;
     "dnf")
-        $INSTALL_CMD zenity sqlite python3-pip
+        $INSTALL_CMD python3-tkinter sqlite python3-pip
         sudo pip3 install yt-dlp
-        $INSTALL_CMD mpv
+        $INSTALL_CMD mpv zenity
         ;;
     "zypper")
-        $INSTALL_CMD zenity sqlite3 python3-pip
+        $INSTALL_CMD python3-tk sqlite3 python3-pip
         sudo pip3 install yt-dlp
-        $INSTALL_CMD mpv
+        $INSTALL_CMD mpv zenity
         ;;
 esac
 
 # Verify dependencies
 print_status "Verifying dependencies..."
 
-DEPENDENCIES=("zenity" "sqlite3" "yt-dlp" "mpv")
+DEPENDENCIES=("sqlite3" "yt-dlp" "mpv")
 MISSING_DEPS=()
 
 for dep in "${DEPENDENCIES[@]}"; do
@@ -101,7 +121,7 @@ for dep in "${DEPENDENCIES[@]}"; do
             MISSING_DEPS+=("$dep")
         fi
     fi
-    
+
     # Special check for sqlite3 (might be sqlite on some systems)
     if [[ "$dep" == "sqlite3" ]] && ! command -v "$dep" >/dev/null 2>&1; then
         if command -v "sqlite" >/dev/null 2>&1; then
@@ -109,6 +129,11 @@ for dep in "${DEPENDENCIES[@]}"; do
         else
             MISSING_DEPS+=("$dep")
         fi
+    fi
+
+    # Special check for Tkinter (Python module)
+    if [[ "$dep" == "tkinter" ]] && ! python3 -c "import tkinter" >/dev/null 2>&1; then
+        MISSING_DEPS+=("$dep")
     fi
 done
 
@@ -123,6 +148,7 @@ print_success "All dependencies installed successfully!"
 # Make main script executable
 print_status "Setting up application..."
 chmod +x "ytmusic-alarm.sh"
+chmod +x "ytmusic-alarm-tk.py"
 
 # Create necessary directories
 mkdir -p "$HOME/.config/hypr" "$HOME/.cache/ytmusic-alarms" "$HOME/Music/ytmusic-alarms"
@@ -166,7 +192,7 @@ Version=1.0
 Type=Application
 Name=YouTube Music Alarm
 Comment=Wake up to your favorite YouTube Music
-Exec=$PWD/ytmusic-alarm.sh app
+Exec=$PWD/ytmusic-alarm.sh tk
 Icon=alarm
 Categories=AudioVideo;Audio;
 Terminal=false
@@ -182,8 +208,8 @@ cat > "$KEYBINDS_FILE" << 'EOF'
 # YouTube Music Alarm System Keybinds
 # Add these to your ~/.config/hypr/hyprland.conf
 
-# Open alarm application
-bind = , F12, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh app
+# Open alarm application (Tkinter GUI)
+bind = , F12, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh tk
 
 # Quick snooze (10 minutes)
 bind = , F11, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh snooze 10
@@ -229,17 +255,27 @@ echo "🎉 ${GREEN}Installation Completed Successfully!${NC}"
 echo ""
 echo "${BLUE}Next Steps:${NC}"
 echo "1. Add the keybinds from 'hyprland-keybinds.conf' to your Hyprland config"
-echo "2. Launch the application: ${GREEN}./ytmusic-alarm.sh app${NC}"
+echo "2. Launch the application: ${GREEN}./ytmusic-alarm.sh tk${NC} (Tkinter GUI)"
+echo "   Or use legacy GUI: ${GREEN}./ytmusic-alarm.sh app${NC} (Zenity GUI)"
 echo "3. Or use the desktop entry: ${GREEN}ytmusic-alarm${NC}"
 echo ""
+echo "${YELLOW}Important Note:${NC}"
+if printf '%s\n' "$REQUIRED_VERSION" "$PYTHON_VERSION" | sort -V | head -n1 | grep -q "$REQUIRED_VERSION"; then
+    echo "✓ Python $PYTHON_VERSION supports full Unicode emoji display"
+else
+    echo "⚠ Python $PYTHON_VERSION detected - upgrade to 3.13.7+ for full Unicode support"
+    echo "   Some emojis may show as squares or broken characters"
+fi
+echo ""
 echo "${BLUE}Key Features:${NC}"
-echo "• Desktop application interface (not just scripts)"
+echo "• Tkinter desktop application interface"
 echo "• Selectable alarm list with context menu"
 echo "• YouTube Music integration (stream & download)"
 echo "• Smart snooze system with customizable duration"
 echo "• Always-on-top alarm popup"
 echo "• Global settings management"
 echo "• Hyprland optimized"
+echo "• Real-time status updates"
 echo ""
 echo "${BLUE}File Locations:${NC}"
 echo "• Application: ${GREEN}$PWD/ytmusic-alarm.sh${NC}"
