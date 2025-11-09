@@ -1,0 +1,15 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=YouTube Music Alarm
+GenericName=Music Alarm System
+Comment=Wake up to your favorite YouTube Music
+Exec=/home/snotacus/git/ytmusic-alarm/ytmusic-alarm.sh app
+Icon=alarm-clock
+Path=/home/snotacus/git/ytmusic-alarm
+Terminal=false
+StartupNotify=true
+Categories=AudioVideo;Audio;
+Keywords=alarm;music;youtube;audio;video;wakeup;
+MimeType=
+StartupWMClass=ytmusic-alarm-tk

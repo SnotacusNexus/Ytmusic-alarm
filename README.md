@@ -20,9 +20,11 @@ A powerful, feature-packed alarm system that integrates with YouTube Music to wa
 
 ## 🚀 **Why This Alarm System Rocks**
 
-### 🎨 **Beautiful Desktop Application**
+### 🎨 **Beautiful Desktop Application with System Tray**
 
 - **Tkinter GUI** - Full desktop application experience with native widgets
+- **System Tray Integration** - Minimize to tray, background operation
+- **Background Daemon** - Continuous alarm checking independent of GUI
 - **Selectable alarm list** - Click any alarm to select it
 - **Context-aware buttons** - Actions appear when alarms are selected
 - **Real-time status display** - See what's playing and snooze status
@@ -139,7 +141,10 @@ cd ytmusic-alarm
 # Tkinter GUI (Recommended)
 ./ytmusic-alarm.sh app
 
-# Alternative command (same as above)
+# Start in System Tray (minimized)
+./ytmusic-alarm.sh tray
+
+# Alternative command (same as 'app')
 ./ytmusic-alarm.sh tk
 ```
 
@@ -170,9 +175,12 @@ cd ytmusic-alarm
 ./ytmusic-alarm.sh cancel-snooze
 
 # System management
-./ytmusic-alarm.sh start    # Start daemon
-./ytmusic-alarm.sh stop     # Stop daemon
-./ytmusic-alarm.sh status   # System status
+./ytmusic-alarm.sh daemon-start     # Start background daemon
+./ytmusic-alarm.sh daemon-stop      # Stop background daemon
+./ytmusic-alarm.sh daemon-status    # Check daemon status
+./ytmusic-alarm.sh daemon-restart   # Restart daemon
+./ytmusic-alarm.sh status           # System status
+./ytmusic-alarm.sh tray             # Start in system tray
 ```
 
 ### Hyprland Keybinds
@@ -290,9 +298,10 @@ If you see squares or broken characters instead of emojis:
 
 - **Desktop Entry**: `~/.local/share/applications/ytmusic-alarm.desktop`
 - **Hyprland Keybinds**: Included in installation
-- **Systemd Service**: Optional background daemon
-- **Python Application**: `ytmusic-alarm-tk.py` - Tkinter GUI
-- **Bash Script**: `ytmusic-alarm.sh` - CLI and legacy GUI
+- **System Tray Integration**: Minimize to tray, background operation
+- **Background Daemon**: Continuous alarm checking independent of GUI
+- **Python Application**: `ytmusic-alarm-tk.py` - Tkinter GUI with system tray
+- **Bash Script**: `ytmusic-alarm.sh` - CLI, daemon management, and system tray
 
 ## 🔧 **Troubleshooting**
 
@@ -328,6 +337,7 @@ bash -x ytmusic-alarm.sh app
 
 # Check specific functions
 ./ytmusic-alarm.sh status
+./ytmusic-alarm.sh daemon-status
 ./ytmusic-alarm.sh gui-status
 ```
 

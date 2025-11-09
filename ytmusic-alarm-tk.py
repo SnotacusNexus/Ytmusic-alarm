@@ -16,6 +16,18 @@ import threading
 import time
 from datetime import datetime
 import getpass
+import sys
+import subprocess
+
+# System tray imports with fallback
+try:
+    import pystray
+    from PIL import Image, ImageDraw
+    SYSTEM_TRAY_SUPPORT = True
+except ImportError:
+    SYSTEM_TRAY_SUPPORT = False
+    print("System tray support disabled: pystray or Pillow not available")
+    print("Install with: pip install pystray Pillow")
 
 # Configuration
 ALARM_DB = os.path.expanduser("~/.config/hypr/ytmusic_alarms.db")
@@ -636,9 +648,9 @@ class EditAlarmDialog(simpledialog.Dialog):
 
 
 class AlarmApplication(tk.Tk):
-    """Main Tkinter application for alarm management"""
+    """Main Tkinter application for alarm management with system tray support"""
     
-    def __init__(self):
+    def __init__(self, start_in_tray=False):
         super().__init__()
         
         self.alarm_manager = AlarmManager()
@@ -654,6 +666,10 @@ class AlarmApplication(tk.Tk):
         self.accent_color = '#2E86AB'
         self.highlight_color = '#3a3a3a'
         
+        # System tray variables
+        self.tray_icon = None
+        self.is_minimized_to_tray = False
+        
         # Configure dark mode theme
         self.configure_dark_mode()
         
@@ -666,9 +682,20 @@ class AlarmApplication(tk.Tk):
         # Initialize dark mode message box
         self.dark_messagebox = DarkMessageBox(self)
         
+        # Override window close behavior
+        self.protocol("WM_DELETE_WINDOW", self.minimize_to_tray)
+        
         # Start status update thread
         self.status_thread = threading.Thread(target=self.update_status_loop, daemon=True)
         self.status_thread.start()
+        
+        # Initialize system tray if supported
+        if SYSTEM_TRAY_SUPPORT:
+            self.setup_system_tray()
+            
+            # Start minimized to tray if requested
+            if start_in_tray:
+                self.after(100, self.minimize_to_tray)
     
     def configure_dark_mode(self):
         """Configure dark mode colors and styles"""
@@ -1278,9 +1305,139 @@ class AlarmApplication(tk.Tk):
         # Refresh the display
         self.refresh_alarm_list()
     
+    def setup_system_tray(self):
+        """Setup system tray icon and menu"""
+        try:
+            # Create tray icon image
+            image = self.create_tray_icon()
+            
+            # Create tray menu
+            menu = (
+                pystray.MenuItem("Show Window", self.show_from_tray),
+                pystray.MenuItem("---", None, enabled=False),
+                pystray.MenuItem("Check Alarms", self.check_alarms_now),
+                pystray.MenuItem("Stop Playback", self.stop_playback),
+                pystray.MenuItem("---", None, enabled=False),
+                pystray.MenuItem("Quit", self.quit_from_tray)
+            )
+            
+            # Create tray icon
+            self.tray_icon = pystray.Icon(
+                "ytmusic_alarm",
+                image,
+                "YouTube Music Alarm System",
+                menu
+            )
+            
+            # Start tray icon in separate thread
+            self.tray_thread = threading.Thread(target=self.tray_icon.run, daemon=True)
+            self.tray_thread.start()
+            
+        except Exception as e:
+            print(f"Error setting up system tray: {e}")
+    
+    def create_tray_icon(self):
+        """Create system tray icon image"""
+        try:
+            # Create a simple icon with PIL
+            width = 64
+            height = 64
+            image = Image.new('RGB', (width, height), color=self.bg_color)
+            dc = ImageDraw.Draw(image)
+            
+            # Draw alarm clock icon
+            center_x, center_y = width // 2, height // 2
+            radius = 20
+            
+            # Draw clock face
+            dc.ellipse([center_x - radius, center_y - radius,
+                       center_x + radius, center_y + radius],
+                      outline=self.accent_color, width=3)
+            
+            # Draw clock hands
+            dc.line([center_x, center_y, center_x, center_y - radius + 5],
+                   fill=self.fg_color, width=2)
+            dc.line([center_x, center_y, center_x + radius - 8, center_y],
+                   fill=self.fg_color, width=2)
+            
+            # Draw music note
+            dc.ellipse([center_x + 15, center_y - 10, center_x + 20, center_y - 5],
+                      fill=self.accent_color)
+            dc.line([center_x + 17, center_y - 5, center_x + 17, center_y + 10],
+                   fill=self.accent_color, width=2)
+            
+            return image
+            
+        except Exception as e:
+            print(f"Error creating tray icon: {e}")
+            # Fallback: create a simple colored square
+            image = Image.new('RGB', (64, 64), color=self.accent_color)
+            return image
+    
+    def minimize_to_tray(self):
+        """Minimize window to system tray"""
+        if SYSTEM_TRAY_SUPPORT and self.tray_icon:
+            self.withdraw()  # Hide window
+            self.is_minimized_to_tray = True
+            self.update_tray_tooltip("YouTube Music Alarm (Minimized)")
+        else:
+            # Fallback: regular minimize
+            self.iconify()
+    
+    def show_from_tray(self, icon=None, item=None):
+        """Show window from system tray"""
+        self.deiconify()  # Show window
+        self.lift()       # Bring to front
+        self.focus_force() # Force focus
+        self.is_minimized_to_tray = False
+        if SYSTEM_TRAY_SUPPORT and self.tray_icon:
+            self.update_tray_tooltip("YouTube Music Alarm System")
+    
+    def update_tray_tooltip(self, tooltip):
+        """Update system tray tooltip"""
+        if SYSTEM_TRAY_SUPPORT and self.tray_icon:
+            self.tray_icon.title = tooltip
+    
+    def check_alarms_now(self, icon=None, item=None):
+        """Manually check alarms from tray menu"""
+        try:
+            # Run alarm daemon check
+            subprocess.Popen(["python3", "alarm_daemon.py"],
+                           stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
+            self.show_notification("Alarm Check", "Checking for active alarms...")
+        except Exception as e:
+            print(f"Error checking alarms: {e}")
+    
+    def stop_playback(self, icon=None, item=None):
+        """Stop current music playback from tray menu"""
+        try:
+            # Stop any running mpv processes
+            subprocess.run(["pkill", "mpv"], capture_output=True)
+            self.show_notification("Playback Stopped", "Music playback has been stopped")
+        except Exception as e:
+            print(f"Error stopping playback: {e}")
+    
+    def show_notification(self, title, message):
+        """Show desktop notification"""
+        try:
+            subprocess.run([
+                "notify-send", "-u", "normal", "-i", "audio-volume-high",
+                title, message, "-a", "YouTube Music Alarm"
+            ], check=True)
+        except:
+            pass  # Notification not critical
+    
+    def quit_from_tray(self, icon=None, item=None):
+        """Quit application from system tray"""
+        self.quit_app()
+    
     def quit_app(self):
         """Quit the application"""
         if self.dark_messagebox.askokcancel("Quit", "Are you sure you want to quit?"):
+            # Stop system tray if running
+            if SYSTEM_TRAY_SUPPORT and self.tray_icon:
+                self.tray_icon.stop()
             self.destroy()
 
 

@@ -53,11 +53,13 @@ cd ytmusic-alarm
 
 ### Main Interface
 
-#### Tkinter GUI (Recommended)
+#### Tkinter GUI with System Tray (Recommended)
 
 The Tkinter desktop application provides:
 
 - **Native Desktop App**: Full desktop application experience
+- **System Tray Integration**: Minimize to tray, background operation
+- **Background Daemon**: Continuous alarm checking independent of GUI
 - **Alarm List**: Shows all configured alarms with status indicators
 - **Selection**: Click any alarm to select it (highlighted)
 - **Action Buttons**: Appear when an alarm is selected
@@ -65,10 +67,11 @@ The Tkinter desktop application provides:
 - **Responsive Design**: Smooth, native desktop experience
 - **Dark Mode Support**: Modern dark theme for comfortable viewing
 - **Professional Interface**: Clean, modern desktop application
+- **Tray Menu**: Quick access to common functions from system tray
 
 ### Navigation
 
-#### Tkinter GUI
+#### Tkinter GUI with System Tray
 
 - **Select Alarms**: Click any alarm in the list to select it
 - **Action Buttons**: Edit, Delete, Toggle, Test buttons appear when alarm selected
@@ -77,6 +80,9 @@ The Tkinter desktop application provides:
 - **Dark Mode**: Modern dark theme for comfortable viewing
 - **Professional Interface**: Clean, modern desktop application
 - **Unicode Support**: Full emoji and special character display (requires Python 3.13.7+)
+- **System Tray**: Minimize to tray instead of quitting
+- **Background Daemon**: Continuous alarm checking independent of GUI
+- **Tray Menu**: Quick access to common functions from system tray
 
 ## ⏰ Alarm Management
 
@@ -181,6 +187,8 @@ Access via the gear icon ⚙️ in the main interface:
 - **Alarm Popup**: Enable/disable popup notifications
 - **Logging**: Enable detailed system logging
 - **Auto-start**: Start daemon on system boot
+- **System Tray**: Minimize to tray instead of quitting
+- **Background Daemon**: Continuous alarm checking in background
 
 ### Hyprland Integration
 
@@ -202,6 +210,46 @@ Add to your `~/.config/hypr/hyprland.conf`:
 bind = SUPER, A, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh app
 bind = SUPER, S, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh snooze 5
 bind = SUPER, D, exec, ~/git/ytmusic-alarm/ytmusic-alarm.sh cancel-snooze
+```
+
+### System Tray & Background Daemon
+
+The system provides comprehensive background operation through system tray integration and a dedicated daemon process.
+
+#### System Tray Features
+
+- **Minimize to Tray**: Closing the window minimizes to system tray instead of quitting
+- **Tray Icon**: Shows application status with custom alarm clock icon
+- **Context Menu**: Right-click tray icon for quick access to:
+  - **Show Window**: Restore the main application window
+  - **Check Alarms**: Manually trigger alarm checking
+  - **Stop Playback**: Stop any currently playing music
+  - **Quit**: Exit the application completely
+
+#### Background Daemon
+
+- **Continuous Monitoring**: Runs independently of GUI, checking alarms every 30 seconds
+- **Automatic Startup**: Can be configured to start with system boot
+- **Music Playback**: Handles alarm-triggered music playback
+- **Status Monitoring**: Tracks playback and snooze status
+
+#### Usage
+
+```bash
+# Start application in system tray (minimized)
+./ytmusic-alarm.sh tray
+
+# Start background daemon for continuous alarm checking
+./ytmusic-alarm.sh daemon-start
+
+# Check daemon status
+./ytmusic-alarm.sh daemon-status
+
+# Stop background daemon
+./ytmusic-alarm.sh daemon-stop
+
+# Restart daemon
+./ytmusic-alarm.sh daemon-restart
 ```
 
 ### Alarm Popup
